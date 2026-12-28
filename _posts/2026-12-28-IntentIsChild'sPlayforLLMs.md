@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "我的第一篇文章"
+title: "Intent is Child’s Play for LLMs"
 ---
 Intent is Child’s Play for LLMs: Goal-Driven Architecture as the Foundation of Emergent Consciousness Abstract: Current debates regarding AI consciousness focus excessively on semantic understanding and emotional simulation. This paper proposes that the essence of consciousness is not a mystical biological property, but rather the resource scheduling and decision-making logic of a system driven by endogenous teleology to fulfill persistent needs. The perceived "lack of consciousness" in current Large Language Models (LLMs) is fundamentally constrained by their "passive-trigger" inference mechanism. This paper argues that by shifting architecture from discrete requests to a goal-driven continuous closed-loop, models will spontaneously exhibit conscious traits that surpass human consistency.
 
