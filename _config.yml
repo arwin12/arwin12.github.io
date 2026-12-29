@@ -2,3 +2,6 @@ title: "arwin's thinking"
 description: thinking about LLM
 theme: minima
 timezone: Asia/Shanghai
+
+titles_from_headings:
+  enabled: false
