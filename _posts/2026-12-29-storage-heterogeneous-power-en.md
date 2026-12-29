@@ -3,7 +3,7 @@ layout: post
 title: "The Limits of Compute: Storage, Heterogeneous Hardware, and Power Economics"
 ---
 
-> **Volume III** of the *Path to AI Infra Expertise* series (Tier 3: storage and the data path, heterogeneous hardware, power and TCO).
+> **Volume III** of the [*Path to AI Infra Expertise*](/2026/12/29/ai-infra-expert-path-en.html) series (Tier 3: storage and the data path, heterogeneous hardware, power and TCO).
 > 中文版：[《算力的边界：存储、异构与电力经济学》](/2026/12/29/storage-heterogeneous-power.html)
 >
 > The first two volumes were about making GPUs run faster. This one is about **three things that stop GPUs from running at all** — data you cannot feed in, a chip swap that resets everything, and not enough power.
@@ -13,6 +13,8 @@ title: "The Limits of Compute: Storage, Heterogeneous Hardware, and Power Econom
 > This volume stands on its own; you do not need the first two.
 >
 > Companion tool: [`tco.py`](https://github.com/arwin12/arwin12.github.io/blob/main/tools/tco.py)
+>
+> Every tool takes `--lang en`; that is the mode used for all output quoted in this article. Without it they print Chinese. The numbers are the same either way.
 
 ---
 
@@ -554,5 +556,3 @@ Three weeks of kernel work lost to one correct attribution; twenty points of uti
 
 **Previous volume:** [*The Post-Training Era: RL Infrastructure, KV Economics, and Low-Precision Numerics*](/2026/12/29/rl-kv-precision-en.html)
 **Volume I:** [*You Don't Understand It Until You Can Compute It*](/2026/12/29/kernel-perf-reliability-en.html)
->
-> Every tool takes `--lang en`; that is the mode used for all output quoted in this article. Without it they print Chinese. The numbers are the same either way.

@@ -3,7 +3,7 @@ layout: post
 title: "The Post-Training Era: RL Infrastructure, KV Economics, and Low-Precision Numerics"
 ---
 
-> **Volume II** of the *Path to AI Infra Expertise* series (Tier 2: RL infrastructure, KV economics, low-precision numerics).
+> **Volume II** of the [*Path to AI Infra Expertise*](/2026/12/29/ai-infra-expert-path-en.html) series (Tier 2: RL infrastructure, KV economics, low-precision numerics).
 > 中文版：[《后训练时代：RL 基础设施、KV 经济学与低精度数值》](/2026/12/29/rl-kv-precision.html)
 >
 > Tier 1 was about pushing known things to their limit. This volume is about **an industry rewriting the problem statement.** None of these three areas has a settled answer yet — which is precisely why they are valuable.

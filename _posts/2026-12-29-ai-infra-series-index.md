@@ -11,8 +11,9 @@ title: "《AI Infra 专家之路》系列导读：四篇怎么读，九个工具
 
 ## English versions
 
-三个进阶分册都有英文版（总纲暂无）：
+四篇都有英文版：
 
+- [*The Path to AI Infra Expertise: From First Principles to the 10,000-GPU Cluster*](/2026/12/29/ai-infra-expert-path-en.html)（总纲）
 - [*You Don't Understand It Until You Can Compute It: Kernels, Performance Modeling, and Reliability at 10,000 GPUs*](/2026/12/29/kernel-perf-reliability-en.html)
 - [*The Post-Training Era: RL Infrastructure, KV Economics, and Low-Precision Numerics*](/2026/12/29/rl-kv-precision-en.html)
 - [*The Limits of Compute: Storage, Heterogeneous Hardware, and Power Economics*](/2026/12/29/storage-heterogeneous-power-en.html)

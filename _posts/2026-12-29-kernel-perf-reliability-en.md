@@ -3,7 +3,7 @@ layout: post
 title: "You Don't Understand It Until You Can Compute It: Kernels, Performance Modeling, and Reliability at 10,000 GPUs"
 ---
 
-> **Volume I** of the *Path to AI Infra Expertise* series (Tier 1: kernels, performance modeling, reliability).
+> **Volume I** of the [*Path to AI Infra Expertise*](/2026/12/29/ai-infra-expert-path-en.html) series (Tier 1: kernels, performance modeling, reliability).
 > 中文版：[《算得出，才叫懂：Kernel、性能建模与万卡可靠性》](/2026/12/29/kernel-perf-reliability.html)
 >
 > This volume is not about knowing more. It is about something harder: **predicting performance from first principles, and tracing a real failure back to its root cause.**
@@ -80,7 +80,7 @@ AMD MI300X 192GB     bf16           1307     5.300        247      192
 
 From the V100's 139 to the H100's 295, this curve says one thing: **compute has grown far faster than bandwidth.** The hardware keeps getting thirstier. The H200 pulls the balance point back to 206 — not by cutting compute, but by raising HBM bandwidth from 3.35 to 4.8 TB/s. That is NVIDIA conceding, in silicon, that bandwidth is the bottleneck.
 
-> **A trap that has to be stated plainly.** Vendor compute figures carrying an asterisk are **2:4 sparse** numbers; halve them for the dense value. The H100's BF16 is widely quoted as 1979 TFLOPS; the dense figure is 989. The chart in the overview volume once said 148 for the H100 — that is dividing by two a second time. The correct value is 295, and it has been fixed.
+> **A trap that has to be stated plainly.** Vendor compute figures carrying an asterisk are **2:4 sparse** numbers; halve them for the dense value. The H100's BF16 is widely quoted as 1979 TFLOPS; the dense figure is 989. The chart in the [overview volume](/2026/12/29/ai-infra-expert-path-en.html) once said 148 for the H100 — that is dividing by two a second time. The correct value is 295, and it has been fixed.
 >
 > This episode *is* the thesis of this book: **compute every number yourself.** The most widely circulated figures are exactly the ones most likely to be wrong.
 

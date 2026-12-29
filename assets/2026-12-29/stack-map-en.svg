@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 880" width="1360" height="880" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <rect width="1360" height="880" fill="#ffffff"/>
+
+  <text x="40" y="46" font-size="27" font-weight="700" fill="#1a1a1a">A bottleneck in any layer propagates upward, so debugging must work downward</text>
+  <text x="40" y="88" font-size="19" fill="#6b6b6b">On the right, the metric that tells you whether that layer is healthy</text>
+
+  <!-- debug arrow (down, blue) -->
+  <line x1="157" y1="170" x2="157" y2="800" stroke="#1668dc" stroke-width="3"/>
+  <polygon points="157,822 148,798 166,798" fill="#1668dc"/>
+  <text x="136" y="490" transform="rotate(90 136 490)" text-anchor="middle" font-size="19" font-weight="700" fill="#1668dc" letter-spacing="1">Debug</text>
+
+  <!-- build arrow (up, grey) -->
+  <line x1="200" y1="170" x2="200" y2="820" stroke="#b5b5ab" stroke-width="3"/>
+  <polygon points="200,152 191,176 209,176" fill="#b5b5ab"/>
+  <text x="221" y="490" transform="rotate(-90 221 490)" text-anchor="middle" font-size="18" fill="#8a8a85" letter-spacing="1">Build</text>
+
+  <!-- layer 1 -->
+  <rect x="236" y="160" width="818" height="96" rx="12" fill="#ffffff" stroke="#d9d9d4" stroke-width="2"/>
+  <text x="264" y="198" font-size="23" font-weight="700" fill="#1a1a1a">Model and application layer</text>
+  <text x="264" y="230" font-size="19" fill="#6b6b6b">Transformer, MoE, training and inference paradigms  ·  Chapter 1</text>
+  <text x="1080" y="214" font-size="20" fill="#3d3d3d">TTFT / TPOT / MFU</text>
+
+  <!-- layer 2 -->
+  <rect x="236" y="273" width="818" height="96" rx="12" fill="#ffffff" stroke="#d9d9d4" stroke-width="2"/>
+  <text x="264" y="311" font-size="23" font-weight="700" fill="#1a1a1a">Framework and engine layer</text>
+  <text x="264" y="343" font-size="19" fill="#6b6b6b">Parallelism strategy, scheduling, KV management  ·  Chapters 6–7</text>
+  <text x="1080" y="327" font-size="20" fill="#3d3d3d">step time</text>
+
+  <!-- layer 3 highlighted -->
+  <rect x="236" y="386" width="818" height="96" rx="12" fill="#e8f1fd" stroke="#1668dc" stroke-width="2.5"/>
+  <text x="264" y="424" font-size="23" font-weight="700" fill="#1a1a1a">Compute and communication layer</text>
+  <text x="264" y="456" font-size="19" fill="#5b6675">CUDA kernels, NCCL collectives  ·  Chapters 2 and 3</text>
+  <text x="1080" y="440" font-size="20" font-weight="700" fill="#1a1a1a">bus bandwidth</text>
+
+  <!-- layer 4 -->
+  <rect x="236" y="499" width="818" height="96" rx="12" fill="#ffffff" stroke="#d9d9d4" stroke-width="2"/>
+  <text x="264" y="537" font-size="23" font-weight="700" fill="#1a1a1a">System and scheduling layer</text>
+  <text x="264" y="569" font-size="19" fill="#6b6b6b">Linux, containers, K8s scheduling, storage  ·  Chapters 5, 8–9</text>
+  <text x="1080" y="553" font-size="20" fill="#3d3d3d">NUMA / I/O wait</text>
+
+  <!-- layer 5 -->
+  <rect x="236" y="612" width="818" height="96" rx="12" fill="#ffffff" stroke="#d9d9d4" stroke-width="2"/>
+  <text x="264" y="650" font-size="23" font-weight="700" fill="#1a1a1a">Hardware and interconnect layer</text>
+  <text x="264" y="682" font-size="19" fill="#6b6b6b">GPU, HBM, NVLink, IB / RoCE  ·  Chapters 2–4</text>
+  <text x="1080" y="666" font-size="20" fill="#3d3d3d">XID / throttling / bit errors</text>
+
+  <!-- layer 6 -->
+  <rect x="236" y="725" width="818" height="96" rx="12" fill="#ffffff" stroke="#d9d9d4" stroke-width="2"/>
+  <text x="264" y="763" font-size="23" font-weight="700" fill="#1a1a1a">Physical plant layer</text>
+  <text x="264" y="795" font-size="19" fill="#6b6b6b">Power, liquid cooling, optical modules, racks  ·  Chapter 4</text>
+  <text x="1080" y="779" font-size="20" fill="#3d3d3d">inlet temperature / power</text>
+
+  <line x1="40" y1="838" x2="1320" y2="838" stroke="#e6e6e3" stroke-width="1.5"/>
+  <text x="40" y="866" font-size="19" fill="#6b6b6b">Debugging: start at the top and confirm each layer is within baseline. Building: reverse it, accepting each layer upward from the physical plant.</text>
+</svg>
