@@ -2,3 +2,7 @@ title: "arwin's thinking"
 description: thinking about LLM
 theme: minima
 timezone: Asia/Shanghai
+
+header_pages:
+  - ai-infra.md
+  - tools/README.md
