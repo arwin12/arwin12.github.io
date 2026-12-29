@@ -113,10 +113,10 @@ def rmsnorm_naive(x, w, eps=1e-6):
 
 用 `roofline.py` 算一下它有多亏。设 M=8192, N=8192，BF16：
 
-- 理想情况（融合后）：读 x 一次 + 写输出一次 = 2 × 8192 × 8192 × 2 B = 268 MB
-- 朴素实现：至少 4 倍的读写量
+- 理想情况（融合后）：读 x 一次 + 写输出一次 = 2 × 8192 × 8192 × 2 B = **268 MB**
+- 朴素实现：①读 x + 写 v，②读 v，④读 x + 写 y = **671 MB**
 
-对一个纯 memory-bound 的算子，**读写量翻 4 倍就是耗时翻 4 倍。** 没有任何算法上的理由，纯粹是实现方式造成的浪费。
+**2.5 倍。** 对一个纯 memory-bound 的算子，读写量翻 2.5 倍就是耗时翻 2.5 倍。没有任何算法上的理由，纯粹是实现方式造成的浪费。
 
 融合版本：
 
@@ -327,7 +327,7 @@ print(explanation)
 
 小 batch Decode 时，每个 kernel 只跑几十微秒，而**一次 kernel launch 的 CPU 开销就有 5~10 微秒**。一层 Transformer 十几个 kernel，80 层就是上千次 launch。
 
-实测下来，batch=1 的 Decode 里 **CPU launch 开销能占 30% 以上**——GPU 在等 CPU 喂指令。
+在小 batch 的 Decode 里，**launch 开销可以占到两三成**——GPU 在等 CPU 喂指令。具体比例取决于模型层数、kernel 粒度和 CPU 主频，自己用 `nsys` 量一次：看 GPU 时间线上的空隙占多少。
 
 CUDA Graph 把整个 step 的 kernel 序列录制成一张图，之后一次提交：
 
@@ -359,7 +359,7 @@ def step(new_input):
 
 - [ ] 用 Triton 写出 RMSNorm，用 `bench()` 测出有效带宽，达到 HBM 峰值的 80% 以上
 - [ ] 在上面加 fused residual add，验证带宽利用率不降
-- [ ] 跑 `python3 roofline.py attn --seq 2048/8192/32768`，观察朴素 vs Flash 的差距如何随 seq 变化
+- [ ] 分别跑 `--seq 2048`、`--seq 8192`、`--seq 32768`（`python3 roofline.py attn --seq 8192`），观察朴素 vs Flash 的差距如何随 seq 变化
 - [ ] 对你的真实模型跑 `dynamo.explain`，把 graph break 数降到 3 以内
 - [ ] 给 Decode 路径加上 CUDA Graph，量出 batch=1 时的提升
 

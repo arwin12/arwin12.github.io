@@ -184,14 +184,33 @@ def cmd_prefix(args):
     print("     送到同一个实例】。负载均衡的目标函数从 '谁最闲' 变成 '谁手里有缓存',")
     print("     这是推理系统近两年最重要的一次范式转变。")
     print()
-    # 换入换出的盈亏
-    recompute_ms = 2.0 * n * 1 / (tp * peak * T) * 1e3   # 每 token 重算
-    for lvl, bwt in (("HBM", bw * 1e12), ("DRAM(PCIe5 x16)", 55e9), ("本地 NVMe", 7e9), ("远端 RDMA 400G", 50e9)):
-        load_ms = kvt * tp / bwt * 1e3
-        verdict = "划算" if load_ms < recompute_ms else "不如重算"
-        print("  从 %-18s 取回 1 token 的 KV: %.4f ms  vs 重算 %.4f ms  -> %s"
-              % (lvl, load_ms, recompute_ms, verdict))
-    print("\n  >> 这张表就是 KV 分级存储(LMCache/Mooncake 这一类)的全部决策依据。")
+    # 换入换出的盈亏：先算盈亏平衡带宽，再对照各档介质
+    recompute_s = 2.0 * n / (tp * peak * T)        # 重算 1 token 的秒数
+    kv_per_token = kvt * tp                        # 全组每 token 的 KV 字节
+    breakeven = kv_per_token / recompute_s
+    print("  --- 缓存取回 vs 就地重算 ---")
+    print("  全组每 token KV : %.0f B" % kv_per_token)
+    print("  重算 1 token    : %.4f ms" % (recompute_s * 1e3))
+    print("  盈亏平衡带宽    : %.1f GB/s  <- 聚合口径, 低于它就不如重算" % (breakeven / 1e9))
+    print()
+    print("  %-22s %10s %12s %s" % ("介质(聚合带宽)", "GB/s", "取回1token", "判定"))
+    print("  " + "-" * 56)
+    for lvl, bwt in (("HBM", bw * 1e12), ("DRAM PCIe5 x16", 55e9),
+                     ("本地 NVMe 单盘", 7e9), ("本地 NVMe 4盘条带", 28e9),
+                     ("远端 RDMA 单条400G", 50e9), ("远端 RDMA 4条多轨", 200e9)):
+        t = kv_per_token / bwt * 1e3
+        print("  %-22s %10.1f %10.4f ms %s"
+              % (lvl, bwt / 1e9, t, "划算" if t < recompute_s * 1e3 else "不如重算"))
+    print()
+    print("  >> 这张表是 KV 分级存储(LMCache/Mooncake 这一类)的决策依据, 但要注意两点:")
+    print("     ① 带宽必须按【聚合】算。TP=%d 时每张卡只取自己那 1/%d 片 KV," % (tp, tp))
+    print("        可以并行走各自的盘和网卡。按单设备带宽算会低估一个数量级,")
+    print("        从而错误地判定'不如重算'。")
+    print("     ② 带宽只是必要条件。真正决定要不要做远端 KV 池的还有:")
+    print("        延迟(小块随机读的 IOPS 和尾延迟)、容量单价、以及能否【跨节点共享】——")
+    print("        本地盘的缓存只有本机能用, 远端池才能让整个集群复用同一份前缀。")
+    print("        这一条才是 Mooncake 这类系统用 DRAM+RDMA 池而非本地 SSD 的主因,")
+    print("        不是本地盘带宽不够。")
 
 
 def cmd_pd(args):
@@ -231,6 +250,14 @@ def cmd_pd(args):
     print("    即: 决定 PD 分离是否划算的是【模型结构和网络】, 不是负载长度。")
     print("    GQA 压缩比越高(KV 越小)、互联越快, PD 分离越划算。")
     print("    MHA 老模型 + 100G 网络 = 永远不要做 PD 分离。")
+    print()
+    print("  口径说明: 上面按【单条链路】算搬运时间, 是保守口径。")
+    print("  若 TP=%d 的每张卡各走一张网卡并行搬运, 搬运时间除以 %d:" % (tp, tp))
+    print("    %.1f ms -> %.1f ms, 搬运/计算比 %.1f%% -> %.1f%%"
+          % (xfer_ms, xfer_ms / tp, xfer_ms / prefill_ms * 100,
+             xfer_ms / tp / prefill_ms * 100))
+    print("  所以判断 PD 分离之前, 先确认你的实例有几条可用的 rail ——")
+    print("  这一个事实就能让结论从'不划算'翻成'划算'。")
 
 
 def main():
