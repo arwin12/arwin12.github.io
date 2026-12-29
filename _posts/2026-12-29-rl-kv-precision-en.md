@@ -12,8 +12,8 @@ title: "The Post-Training Era: RL Infrastructure, KV Economics, and Low-Precisio
 > [`rlplace.py`](https://github.com/arwin12/arwin12.github.io/blob/main/tools/rlplace.py) ·
 > [`kvcalc.py`](https://github.com/arwin12/arwin12.github.io/blob/main/tools/kvcalc.py) ·
 > [`fp8sim.py`](https://github.com/arwin12/arwin12.github.io/blob/main/tools/fp8sim.py)
-
-> **A note on tool output.** The scripts print their labels in Chinese. Every block below carries **the numbers exactly as printed**, with the labels translated so the article reads cleanly.
+>
+> Every tool takes `--lang en`; that is the mode used for all output quoted in this article. Without it they print Chinese. The numbers are the same either way.
 
 ---
 
@@ -78,23 +78,23 @@ python3 rlplace.py --gpus 256 --params 70e9 \
 ```
 RL step size: 1024 prompts x 8 samples x 4096 tokens = 33.55 M tokens / step
 
-[2] colocate
-  rollout            : 2 m 25 s
+[2] Colocate: all GPUs alternate between rollout and training
+  rollout           : 2 m 25 s
   long-tail wait     : 51.0 s   (the slowest sample holds up the batch)
-  training           : 1 m 12 s
+  training          : 1 m 12 s
   weight sync        : 0.3 s
-  engine switch      : 15.0 s
+  engine switch      : 15.0 s   (memory shuffle / KV cache rebuild)
   per step           : 4 m 44 s   -> 12.6 steps/h
 
-[3] disaggregate
+[3] Disaggregate: separate rollout and training pools
   optimal split      : rollout 187 GPUs / training 69 GPUs  (73% : 27%)
-  after overlap      : 4 m 30 s
+  after overlap      : 4 m 30 s  (pools in parallel, take max)
   per step           : 4 m 32 s   -> 13.2 steps/h
 
-conclusion
-  1. async disaggregated   4 m 30 s/step   13.3 steps/h   1.00x
-  2. disaggregated         4 m 32 s/step   13.2 steps/h   1.01x
-  3. colocated             4 m 44 s/step   12.6 steps/h   1.05x
+Conclusion
+  1. async disaggregated  4 m 30 s/step     13.3 steps/h   1.00x
+  2. disaggregated        4 m 32 s/step     13.2 steps/h   1.01x
+  3. colocated            4 m 44 s/step     12.6 steps/h   1.05x
 ```
 
 **This result is far subtler than "disaggregation wins," and it is worth reading carefully:**
@@ -259,12 +259,12 @@ python3 roofline.py decode --params 70e9 --gpu h100 --tp 2 --bs 32
 ```
 
 ```
-  arithmetic intensity : 32.00 FLOP/Byte
-  machine balance point: 295.2 FLOP/Byte
-  verdict              : MEMORY-BOUND
-  achievable           : 107.2 TFLOPS  = 10.8% of peak
-  TPOT bandwidth floor : 20.90 ms/token
-  batch needed to saturate compute ~= 295  (= the balance point)
+  arith intensity : 32.00 FLOP/Byte
+  balance point   : 295.2 FLOP/Byte
+  verdict         : MEMORY-BOUND
+  achievable      : 107.2 TFLOPS  = 10.8% of peak
+  TPOT floor      : 20.90 ms/token  -> 48 tok/s single stream
+  batch to saturate compute ~= 295  (= balance point)
 ```
 
 **At batch=1 the arithmetic intensity is 1 FLOP/Byte** (each 2-byte BF16 weight participates in one multiply-add = 2 FLOP). The balance point is 295. **So batch=1 decode can use 1/295th of an H100's compute.**
@@ -290,12 +290,12 @@ python3 kvcalc.py capacity --model llama3-70b --gpu h100 --tp 4
 ```
 
 ```
-weights (group)      : 131.50 GiB  / total VRAM 298.0 GiB
-KV space available   : 136.72 GiB
-KV per token         : 320.0 KiB (group)
-GQA compression      : 8x   (q_heads 64 : kv_heads 8)
+weights (group)    : 131.50 GiB  / total VRAM 298.0 GiB
+KV space available : 136.72 GiB  (at 90% utilization)
+KV per token       : 320.0 KiB (group) / 80.0 KiB (per GPU)
+GQA compression    : 8x   (q_heads 64 : kv_heads 8)
 
-seq length              KV per request      max concurrency
+seq length     KV per request  concurrency
 --------------------------------------------
 1024                 0.31 GiB          437
 4096                 1.25 GiB          109
@@ -303,8 +303,8 @@ seq length              KV per request      max concurrency
 32768               10.00 GiB           13
 131072              40.00 GiB            3
 
-batch needed to saturate compute ~= 295 (balance point).
-At seq=8192 memory allows only 54 concurrent.
+batch to saturate compute ~= 295 (balance point).
+At seq=8192 memory allows only 54 concurrent requests.
 >> Memory hits the ceiling first: you will never reach compute saturation.
    This machine works for its KV cache.
 ```
@@ -322,14 +322,14 @@ python3 kvcalc.py capacity --model mha-70b-nogqa --gpu h100 --tp 4
 ```
 
 ```
-KV per token         : 2560.0 KiB (group)     <- 8x the GQA version
-GQA compression      : 1x
+KV per token       : 2560.0 KiB (group) / 640.0 KiB (per GPU)   <- 8x the GQA build
+GQA compression    : 1x   (q_heads 64 : kv_heads 64)
 
-seq length              KV per request      max concurrency
+seq length     KV per request  concurrency
 --------------------------------------------
-8192                20.00 GiB            6      <- GQA version: 54
+8192                20.00 GiB            6   <- the GQA build gets 54
 32768               80.00 GiB            1
-131072             320.00 GiB            0      <- does not fit at all
+131072             320.00 GiB            0   <- does not fit at all
 ```
 
 **At 8192 context: 54 concurrent vs 6. At 128K: 3 vs 0.**
@@ -344,17 +344,17 @@ python3 kvcalc.py latency --model llama3-70b --gpu h100 --tp 4 --prompt 4000 --b
 
 ```
 --- TTFT (time to first token, compute-bound) ---
-  Prefill FLOPs    : 5.648e+14  (= 2 x 70.6B params x 4000 tokens)
-  physical floor   : 142.8 ms   (TP=4, peak 989 TFLOPS/GPU)
-  at 55% efficiency: 259.6 ms
+  Prefill FLOPs   : 5.648e+14  (= 2 x 70.6B params x 4000 tokens)
+  physical floor  : 142.8 ms   (TP=4, peak 989 TFLOPS/GPU)
+  at 55% efficiency : 259.6 ms
 
 --- TPOT (time per output token, bandwidth-bound) ---
-  weight traffic   : 32.88 GiB
-  active KV traffic: 10.08 GiB
-  total per step   : 42.95 GiB
-  physical floor   : 13.77 ms/token
-  cluster throughput: 1278 tok/s
-  KV share of step traffic: 23.5%
+  weight traffic  : 32.88 GiB
+  active KV read  : 10.08 GiB  (batch=32, mean context 4128)
+  total per step  : 42.95 GiB
+  physical floor  : 13.77 ms/token  -> 73 tok/s per stream
+  cluster thruput : 1278 tok/s
+  KV share of step: 23.5%
 ```
 
 **The two metrics obey different physical laws, so their remedies differ completely:**
@@ -382,10 +382,10 @@ python3 kvcalc.py prefix --model llama3-70b --gpu h100 --tp 4 --prompt 8000 --hi
 ```
 
 ```
-  TTFT without cache : 519 ms
-  TTFT with cache    : 104 ms   (only the remaining 1599 tokens need prefill)
-  TTFT reduction     : 80.0%
-  KV to cache        : 1.95 GiB / session
+  TTFT, no cache  : 519 ms
+  TTFT, cached    : 104 ms   (only the remaining 1599 tokens are prefilled)
+  TTFT reduction  : 80.0%
+  KV to cache     : 1.95 GiB / session
 ```
 
 **An 80% hit rate drops prefill compute demand to 20%.** In agent workloads this is not theoretical — one agent's system prompt plus tool definitions is often several thousand tokens, identical on every turn.
@@ -463,14 +463,14 @@ python3 kvcalc.py pd --model llama3-70b --gpu h100 --tp 4 --prompt 8000 --link 4
 ```
 
 ```
-  KV to transfer   : 2.44 GiB
-  transfer time    : 52.4 ms
-  prefill itself   : 519.2 ms
-  transfer/compute : 10.1%
-  >> transfer overhead is acceptable.
+  KV to transfer  : 2.44 GiB
+  transfer time   : 52.4 ms
+  prefill itself  : 519.2 ms
+  transfer/compute: 10.1%
+  >> Transfer overhead is acceptable. The gains from PD disaggregation:
 
-  Note on units: the above counts a SINGLE link, which is conservative.
-  If each of the TP=4 GPUs transfers over its own NIC in parallel, divide by 4:
+  On units: the transfer time above counts a SINGLE LINK, which is conservative.
+  If each of the TP=4 GPUs transfers over its own NIC, divide by 4:
     52.4 ms -> 13.1 ms, transfer/compute 10.1% -> 2.5%
 ```
 
@@ -519,15 +519,17 @@ python3 fp8sim.py overflow
 ```
 
 ```
-gradient magnitude            FP16           BF16           E5M2
+gradient mag.              FP16           BF16           E5M2
 --------------------------------------------------------------
 2^-10 = 9.8e-04       9.766e-04      9.766e-04      9.766e-04
 2^-15 = 3.1e-05       3.052e-05      3.052e-05      3.052e-05
-2^-20 = 9.5e-07       9.537e-07      9.537e-07      9.537e-07
-2^-25 = 3.0e-08       underflow->0!!  2.980e-08      2.980e-08
+2^-20 = 9.5e-07       9.537e-07      9.537e-07 underflow->0!!
+2^-25 = 3.0e-08  underflow->0!!      2.980e-08 underflow->0!!
 ```
 
 **FP16's smallest subnormal is 2⁻²⁴. Gradients around 2⁻²⁵ are extremely common in deep networks, and they become exactly zero in FP16.**
+
+While you are here, look at E5M2: it has the same 5 exponent bits as FP16, but only 2 mantissa bits, so its subnormal range is far shallower — its smallest subnormal is 2⁻¹⁶, and 2⁻²⁰ already underflows. **Exponent bits set how small you can go; mantissa bits set how far the subnormal range extends below that. You have to read both.**
 
 The fix at the time was **loss scaling**: multiply the loss by 2^k before backprop (lifting all gradients into FP16's representable range), then divide back before the update. And k had to be adjusted dynamically — too small and gradients still underflow, too large and they overflow. Extremely fragile in practice.
 
@@ -538,7 +540,7 @@ python3 fp8sim.py formats
 ```
 
 ```
-format     bits                   max        min normal     rel. precision
+format   bits                  max     min normal rel. precision
 ----------------------------------------------------------------
 E4M3     1+4+3           4.480e+02      1.562e-02     1.25e-01
 E5M2     1+5+2           5.734e+04      6.104e-05     2.50e-01
@@ -559,11 +561,11 @@ python3 fp8sim.py scaling
 ```
 
 ```
-test tensor: 4096 elements, body ~N(0,1), 4 blocks (128 each) polluted
-             by outliers at 200x magnitude
+test tensor: 4096 elements, body ~N(0,1), 4 blocks (128 each) polluted by
+outliers at x200 magnitude
   amax = 658.3,  median = 0.73,  dynamic range span = 899x
 
-quantization scheme                clean-region SNR   global SNR    scale overhead
+quantization scheme             clean SNR   global SNR   scale overhead
 ------------------------------------------------------------------------
 INT8  per-tensor                     0.16        33.50      4B / tensor
 INT8  per-block 128                 43.73        41.73    0.25 bit/elem

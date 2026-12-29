@@ -15,6 +15,8 @@
     python3 fp8sim.py scaling --outlier 1000  # 离群值更极端时
     python3 fp8sim.py overflow                # 为什么 BF16 取代了 FP16
 """
+import i18n
+from i18n import T as _T
 import argparse
 import math
 import random
@@ -183,9 +185,9 @@ def body_snr(ref, got, idx):
 
 
 def cmd_formats(args):
-    print("各格式的动态范围与精度 (实测自本脚本的量化实现)")
+    print(_T("各格式的动态范围与精度 (实测自本脚本的量化实现)"))
     print()
-    print("%-8s %-10s %14s %14s %12s" % ("格式", "位宽", "最大值", "最小正规数", "相对精度"))
+    print(_T("%-8s %-10s %14s %14s %12s") % (_T("格式"), _T("位宽"), _T("最大值"), _T("最小正规数"), _T("相对精度")))
     print("-" * 64)
     rows = [
         ("E4M3", "1+4+3", 448.0, 2.0 ** -6, 2.0 ** -3),
@@ -196,15 +198,15 @@ def cmd_formats(args):
     for nm, w, mx, mn, prec in rows:
         print("%-8s %-10s %14.3e %14.3e %12.2e" % (nm, w, mx, mn, prec))
     print()
-    print(">> 读法:")
-    print("   BF16 的尾数比 FP16 少 3 位(精度差 8 倍), 但指数多 3 位(范围大得多)。")
-    print("   训练里梯度的动态范围远比精度重要, 所以 BF16 赢了 —— 它和 FP32 指数位相同,")
-    print("   可以无损降位, 不需要 loss scaling。这是 2020 年之后整个行业的共识。")
+    print(_T(">> 读法:"))
+    print(_T("   BF16 的尾数比 FP16 少 3 位(精度差 8 倍), 但指数多 3 位(范围大得多)。"))
+    print(_T("   训练里梯度的动态范围远比精度重要, 所以 BF16 赢了 —— 它和 FP32 指数位相同,"))
+    print(_T("   可以无损降位, 不需要 loss scaling。这是 2020 年之后整个行业的共识。"))
     print()
-    print("   E4M3 最大只有 448, 最小正规数 2^-6。这个窗口非常窄,")
-    print("   所以 FP8 必须配缩放把张量搬进窗口中央 —— 但请注意下面这条:")
-    print("   【浮点格式的相对精度与数值大小无关】。缩放解决的是'落不落在窗口内',")
-    print("   而不是'精度够不够'。这一点是理解 FP8 vs INT8 的全部关键。")
+    print(_T("   E4M3 最大只有 448, 最小正规数 2^-6。这个窗口非常窄,"))
+    print(_T("   所以 FP8 必须配缩放把张量搬进窗口中央 —— 但请注意下面这条:"))
+    print(_T("   【浮点格式的相对精度与数值大小无关】。缩放解决的是'落不落在窗口内',"))
+    print(_T("   而不是'精度够不够'。这一点是理解 FP8 vs INT8 的全部关键。"))
 
 
 def cmd_scaling(args):
@@ -212,11 +214,11 @@ def cmd_scaling(args):
     x, clean = make_tensor(n, args.outlier, args.n_outliers)
     amax = max(abs(v) for v in x)
     p50 = sorted(abs(v) for v in x)[n // 2]
-    print("测试张量: %d 元素, 主体 ~N(0,1), %d 个 block(每块128)被离群值污染, 幅值 x%.0f"
+    print(_T("测试张量: %d 元素, 主体 ~N(0,1), %d 个 block(每块128)被离群值污染, 幅值 x%.0f")
           % (n, args.n_outliers, args.outlier))
-    print("  amax = %.1f,  中位数 = %.2f,  动态范围跨度 = %.0fx" % (amax, p50, amax / p50))
-    print("  干净元素 %d 个 —— 下面的 SNR 只在这些元素上统计," % len(clean))
-    print("  因为模型质量取决于绝大多数普通权重/激活有没有被量化毁掉。")
+    print(_T("  amax = %.1f,  中位数 = %.2f,  动态范围跨度 = %.0fx") % (amax, p50, amax / p50))
+    print(_T("  干净元素 %d 个 —— 下面的 SNR 只在这些元素上统计,") % len(clean))
+    print(_T("  因为模型质量取决于绝大多数普通权重/激活有没有被量化毁掉。"))
     print()
     cases = [
         ("INT8  per-tensor", q_int8_per_tensor, "4B / tensor"),
@@ -225,7 +227,7 @@ def cmd_scaling(args):
         ("FP8   per-block 128", lambda v: q_fp8_per_block(v, 128), "0.25 bit/elem"),
         ("FP8   MX block 32 (2^k)", lambda v: q_fp8_mx(v, 32), "0.25 bit/elem"),
     ]
-    print("%-28s %12s %12s %16s" % ("量化方案", "干净区SNR", "全局SNR", "scale 开销"))
+    print(_T("%-28s %12s %12s %16s") % (_T("量化方案"), _T("干净区SNR"), _T("全局SNR"), _T("scale 开销")))
     print("-" * 72)
     res = {}
     for nm, fn, oh in cases:
@@ -235,50 +237,50 @@ def cmd_scaling(args):
         res[nm] = b
         print("%-28s %12.2f %12.2f %16s" % (nm, b, g, oh))
     print()
-    print(">> 这张表说的事情, 比'分块比整体好'要深一层:")
+    print(_T(">> 这张表说的事情, 比'分块比整体好'要深一层:"))
     print()
-    print("   1. INT8 per-tensor 是唯一真正崩掉的那个。原因很具体:")
-    print("      INT8 的量化步长是绝对的 = amax/127。amax 被离群值抬高 %.0f 倍后,"
+    print(_T("   1. INT8 per-tensor 是唯一真正崩掉的那个。原因很具体:"))
+    print(_T("      INT8 的量化步长是绝对的 = amax/127。amax 被离群值抬高 %.0f 倍后,")
           % (amax / p50))
-    print("      步长也跟着大 %.0f 倍, 于是主体那些 ~1 的值全被碾成了几个台阶。"
+    print(_T("      步长也跟着大 %.0f 倍, 于是主体那些 ~1 的值全被碾成了几个台阶。")
           % (amax / p50))
-    print("      这就是 LLM.int8() / SmoothQuant 这一整条研究线的起点。")
+    print(_T("      这就是 LLM.int8() / SmoothQuant 这一整条研究线的起点。"))
     print()
-    print("   2. FP8 几乎不受离群值影响, per-tensor 和 per-block 差距很小。")
-    print("      因为浮点的量化步长是【相对的】: 值大步长大, 值小步长小,")
-    print("      相对误差恒为 ~2^-4。离群值抬高 amax, 只是让 scale 变小,")
-    print("      并不会伤害主体的相对精度。")
+    print(_T("   2. FP8 几乎不受离群值影响, per-tensor 和 per-block 差距很小。"))
+    print(_T("      因为浮点的量化步长是【相对的】: 值大步长大, 值小步长小,"))
+    print(_T("      相对误差恒为 ~2^-4。离群值抬高 amax, 只是让 scale 变小,"))
+    print(_T("      并不会伤害主体的相对精度。"))
     print()
-    print("   3. 注意表里这个反直觉的结果: INT8 per-block (%.1f dB) 比 FP8 (%.1f dB)"
+    print(_T("   3. 注意表里这个反直觉的结果: INT8 per-block (%.1f dB) 比 FP8 (%.1f dB)")
           % (res["INT8  per-block 128"], res["FP8   per-block 128"]))
-    print("      还要【准】。这不是 bug。在一个量级齐整的 block 内部,")
-    print("      INT8 拿出了全部 8 bit 做均匀分档; 而 E4M3 把 4 bit 花在指数上,")
-    print("      真正的有效尾数只有 3 bit。块内越均匀, INT8 越占便宜。")
-    print("      所以别把'FP8 比 INT8 精度高'当成普遍真理 —— 它只在分布难伺候时成立。")
+    print(_T("      还要【准】。这不是 bug。在一个量级齐整的 block 内部,"))
+    print(_T("      INT8 拿出了全部 8 bit 做均匀分档; 而 E4M3 把 4 bit 花在指数上,"))
+    print(_T("      真正的有效尾数只有 3 bit。块内越均匀, INT8 越占便宜。"))
+    print(_T("      所以别把'FP8 比 INT8 精度高'当成普遍真理 —— 它只在分布难伺候时成立。"))
     print()
-    print("   >> 所以 FP8 取代 INT8 的真正理由不是'位数一样多精度更高',")
-    print("      而是【它对离群值免疫, 因此几乎不需要校准】。")
-    print("      INT8 要做 calibration、要搜 clipping 阈值、要 SmoothQuant 迁移难度;")
-    print("      FP8 直接开就能用。省掉的是工程流程, 不只是精度。")
+    print(_T("   >> 所以 FP8 取代 INT8 的真正理由不是'位数一样多精度更高',"))
+    print(_T("      而是【它对离群值免疫, 因此几乎不需要校准】。"))
+    print(_T("      INT8 要做 calibration、要搜 clipping 阈值、要 SmoothQuant 迁移难度;"))
+    print(_T("      FP8 直接开就能用。省掉的是工程流程, 不只是精度。"))
     print()
-    print("   4. 那 FP8 还要分块缩放干什么? 两个真实理由, 都不在这张表里:")
-    print("      ① GEMM 内部要把 FP8 乘积累加起来。累加如果也用低精度, 误差会随 K")
-    print("        维线性累积。分块让每块的量级一致, 配合 FP32 累加才稳。")
-    print("        DeepSeek-V3 的 128x128 分块 + 定期 FP32 提升, 解的就是这个。")
-    print("      ② 真实张量不同块之间的量级可以差几个数量级(比如不同 expert、")
-    print("        不同 layer 的梯度)。per-tensor 会让小量级的块整体落进次正规区。")
-    print("        把 --outlier 调到 10000 再跑一次, FP8 per-tensor 就开始掉了。")
+    print(_T("   4. 那 FP8 还要分块缩放干什么? 两个真实理由, 都不在这张表里:"))
+    print(_T("      ① GEMM 内部要把 FP8 乘积累加起来。累加如果也用低精度, 误差会随 K"))
+    print(_T("        维线性累积。分块让每块的量级一致, 配合 FP32 累加才稳。"))
+    print(_T("        DeepSeek-V3 的 128x128 分块 + 定期 FP32 提升, 解的就是这个。"))
+    print(_T("      ② 真实张量不同块之间的量级可以差几个数量级(比如不同 expert、"))
+    print(_T("        不同 layer 的梯度)。per-tensor 会让小量级的块整体落进次正规区。"))
+    print(_T("        把 --outlier 调到 10000 再跑一次, FP8 per-tensor 就开始掉了。"))
     print()
-    print("   >> 工程判据: FP8 训练发散, 按这个顺序查 ——")
-    print("      ①累加精度 (必须 FP32, 这是头号元凶)")
-    print("      ②amax 是不是 delayed scaling 的历史值, 遇到突变会溢出")
-    print("      ③缩放粒度 ④哪些层根本不该降精度(LayerNorm/softmax/residual)")
+    print(_T("   >> 工程判据: FP8 训练发散, 按这个顺序查 ——"))
+    print(_T("      ①累加精度 (必须 FP32, 这是头号元凶)"))
+    print(_T("      ②amax 是不是 delayed scaling 的历史值, 遇到突变会溢出"))
+    print(_T("      ③缩放粒度 ④哪些层根本不该降精度(LayerNorm/softmax/residual)"))
 
 
 def cmd_overflow(args):
-    print("实验: 梯度的动态范围, 以及 FP16 为什么需要 loss scaling")
+    print(_T("实验: 梯度的动态范围, 以及 FP16 为什么需要 loss scaling"))
     print()
-    print("%-16s %14s %14s %14s" % ("梯度量级", "FP16", "BF16", "E5M2"))
+    print(_T("%-16s %14s %14s %14s") % (_T("梯度量级"), "FP16", "BF16", "E5M2"))
     print("-" * 62)
     for e in (-2, -5, -8, -10, -12, -15, -20, -25):
         v = 2.0 ** e
@@ -287,22 +289,23 @@ def cmd_overflow(args):
         g = e5m2(v)
         def mark(q):
             if q == 0.0:
-                return "下溢->0  !!"
+                return _T("下溢->0  !!")
             return "%.3e" % q
         print("%-16s %14s %14s %14s" % ("2^%d = %.1e" % (e, v), mark(f), mark(b), mark(g)))
     print()
-    print(">> FP16 的最小次正规数是 2^-24。深层网络里 2^-25 量级的梯度非常常见,")
-    print("   它们在 FP16 下直接变成 0 —— 梯度消失不是算法问题, 是数值格式问题。")
-    print("   当年的解法是 loss scaling: 把 loss 乘上 2^k 再反传, 更新前再除回去,")
-    print("   还要动态调整 k 以免上溢, 工程上非常脆弱。")
-    print("   BF16 把指数位加回到 8 位, 范围和 FP32 一样, 这套补丁就整个不需要了。")
+    print(_T(">> FP16 的最小次正规数是 2^-24。深层网络里 2^-25 量级的梯度非常常见,"))
+    print(_T("   它们在 FP16 下直接变成 0 —— 梯度消失不是算法问题, 是数值格式问题。"))
+    print(_T("   当年的解法是 loss scaling: 把 loss 乘上 2^k 再反传, 更新前再除回去,"))
+    print(_T("   还要动态调整 k 以免上溢, 工程上非常脆弱。"))
+    print(_T("   BF16 把指数位加回到 8 位, 范围和 FP32 一样, 这套补丁就整个不需要了。"))
     print()
-    print("   >> 推论: 选数值格式时, 先问【动态范围够不够】, 再问【精度够不够】。")
-    print("      顺序反了, 就会走一遍 FP16 当年走过的弯路。")
+    print(_T("   >> 推论: 选数值格式时, 先问【动态范围够不够】, 再问【精度够不够】。"))
+    print(_T("      顺序反了, 就会走一遍 FP16 当年走过的弯路。"))
 
 
 def main():
-    p = argparse.ArgumentParser(description="低精度缩放策略模拟器")
+    i18n.init_from_argv()
+    p = argparse.ArgumentParser(description=_T("低精度缩放策略模拟器"))
     sub = p.add_subparsers(dest="cmd")
     sub.add_parser("formats")
     s = sub.add_parser("scaling")

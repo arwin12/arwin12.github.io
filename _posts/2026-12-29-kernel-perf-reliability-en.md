@@ -14,8 +14,8 @@ title: "You Don't Understand It Until You Can Compute It: Kernels, Performance M
 > [`straggler.py`](https://github.com/arwin12/arwin12.github.io/blob/main/tools/straggler.py) ·
 > [`gpuhealth.sh`](https://github.com/arwin12/arwin12.github.io/blob/main/tools/gpuhealth.sh) ·
 > [`nccl_fingerprint.sh`](https://github.com/arwin12/arwin12.github.io/blob/main/tools/nccl_fingerprint.sh)
-
-> **A note on the tool output in this article.** The scripts currently print their column headers and verdicts in Chinese. Every block below is reproduced with **the numbers exactly as printed** and the labels translated, so the article reads cleanly while still matching what you see on your own terminal.
+>
+> Every tool takes `--lang en`; that is the mode used for all output quoted in this article. Without it they print Chinese. The numbers are the same either way.
 
 ---
 
@@ -66,7 +66,7 @@ python3 roofline.py balance
 ```
 
 ```
-GPU                  dtype        TFLOPS      TB/s     balance      VRAM GB
+GPU                  dtype        TFLOPS      TB/s    balance  VRAM GB
 ----------------------------------------------------------------------
 V100 SXM2 32GB       fp16            125     0.900        139       32
 A100 SXM 80GB        bf16            312     2.039        153       80
@@ -216,14 +216,14 @@ python3 roofline.py attn --seq 8192 --gpu h100
 --- Naive (materializing the attention matrix) ---
   FLOPs           : 1.100e+12
   memory traffic  : 8.858e+09 B (8.25 GiB)
-  arithmetic int. : 124.12 FLOP/Byte
+  arith intensity : 124.12 FLOP/Byte
   verdict         : MEMORY-BOUND
   achievable      : 415.8 TFLOPS  = 42.0% of peak
 
 --- FlashAttention (tiled, S never materialized) ---
   FLOPs           : 1.100e+12
   memory traffic  : 2.684e+08 B (0.25 GiB)
-  arithmetic int. : 4096.00 FLOP/Byte
+  arith intensity : 4096.00 FLOP/Byte
   verdict         : COMPUTE-BOUND
   achievable      : 989.0 TFLOPS  = 100.0% of peak
 ```
@@ -467,7 +467,7 @@ python3 memcalc.py --preset llama3-70b --dp 128 --tp 8 --pp 2 --seq 8192
 ```
 
 ```
-ZeRO               weights        grads      optimizer   activations    per-GPU total
+ZeRO            weights        grads    optimizer  activations  total/GPU
 ----------------------------------------------------------------------------
 stage 0        8.22 GiB     8.22 GiB    49.31 GiB    10.62 GiB    76.38 GiB  <-- will not fit
 stage 1        8.22 GiB     8.22 GiB     0.39 GiB    10.62 GiB    27.45 GiB
@@ -660,13 +660,13 @@ python3 straggler.py --demo
 ```
 actual wall clock 186.1 s   ideal (all at median) 160.0 s   loss 16.4%
 
-rank         median        p99         max      vs cluster  distribution
+rank       median        p99        max vs cluster  distribution
 ----------------------------------------------------------------------------
 17          897.1      913.2      913.8      12.2%  ########################....  <== persistently slow
 55          858.7      924.4      927.8       7.4%  #######################.....  <== persistently slow
 40          799.8     1454.3     1469.5       0.0%  ######################......  <== intermittent spikes
 
---- drift detection (first 25% window vs last 25% window) ---
+--- Drift detection (first 25% window vs last 25% window) ---
   rank 55    810.1 ms -> 905.0 ms  (+11.7%)   <== degrading
 ```
 

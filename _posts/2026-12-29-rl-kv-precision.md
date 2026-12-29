@@ -77,23 +77,23 @@ python3 rlplace.py --gpus 256 --params 70e9 \
 ```
 RL step 规模: 1024 prompts x 8 samples x 4096 tokens = 33.55 M tokens / step
 
-【2】共置 (colocate)
+【2】共置 (colocate): 所有卡轮流做 rollout 和 training
   rollout           : 2 m 25 s
   长尾等待          : 51.0 s   (最慢的样本拖住整批)
   training          : 1 m 12 s
   权重同步          : 0.3 s
-  引擎切换          : 15.0 s
+  引擎切换          : 15.0 s   (显存腾挪/KV cache 重建)
   单 step           : 4 m 44 s   -> 12.6 steps/h
 
-【3】分离 (disaggregate)
+【3】分离 (disaggregate): rollout 池和 training 池各占一部分卡
   最优切分          : rollout 187 卡 / training 69 卡  (73% : 27%)
-  重叠后            : 4 m 30 s
+  重叠后            : 4 m 30 s  (两池并行, 取 max)
   单 step           : 4 m 32 s   -> 13.2 steps/h
 
 结论
-  1. 异步分离       4 m 30 s/step   13.3 steps/h   相对最优 1.00x
-  2. 分离           4 m 32 s/step   13.2 steps/h   相对最优 1.01x
-  3. 共置           4 m 44 s/step   12.6 steps/h   相对最优 1.05x
+  1. 异步分离       4 m 30 s/step     13.3 steps/h   相对最优 1.00x
+  2. 分离         4 m 32 s/step     13.2 steps/h   相对最优 1.01x
+  3. 共置         4 m 44 s/step     12.6 steps/h   相对最优 1.05x
 ```
 
 **这个结果比"分离更好"要微妙得多，值得仔细读：**
@@ -261,7 +261,7 @@ python3 roofline.py decode --params 70e9 --gpu h100 --tp 2 --bs 32
   机器平衡点      : 295.2 FLOP/Byte
   判定            : MEMORY-BOUND
   可达算力        : 107.2 TFLOPS  = 峰值的 10.8%
-  TPOT 带宽下限   : 20.90 ms/token
+  TPOT 带宽下限   : 20.90 ms/token  -> 单流上限 48 tok/s
   打满算力所需 batch ≈ 295  (= 机器平衡点)
 ```
 
@@ -289,8 +289,8 @@ python3 kvcalc.py capacity --model llama3-70b --gpu h100 --tp 4
 
 ```
 权重(全组)        : 131.50 GiB  / 显存总量 298.0 GiB
-KV 可用空间       : 136.72 GiB
-每 token 的 KV    : 320.0 KiB (全组)
+KV 可用空间       : 136.72 GiB  (利用率按 90% 计)
+每 token 的 KV    : 320.0 KiB (全组) / 80.0 KiB (单卡)
 GQA 压缩比        : 8x   (q_heads 64 : kv_heads 8)
 
 序列长度                  单请求KV           最大并发
@@ -319,14 +319,14 @@ python3 kvcalc.py capacity --model mha-70b-nogqa --gpu h100 --tp 4
 ```
 
 ```
-每 token 的 KV    : 2560.0 KiB (全组)     ← 是 GQA 版的 8 倍
-GQA 压缩比        : 1x
+每 token 的 KV    : 2560.0 KiB (全组) / 640.0 KiB (单卡)   ← 是 GQA 版的 8 倍
+GQA 压缩比        : 1x   (q_heads 64 : kv_heads 64)
 
 序列长度                  单请求KV           最大并发
 --------------------------------------------
-8192                20.00 GiB            6      ← GQA 版是 54
+8192                20.00 GiB            6   ← GQA 版是 54
 32768               80.00 GiB            1
-131072             320.00 GiB            0      ← 根本放不下
+131072             320.00 GiB            0   ← 根本放不下
 ```
 
 **8192 上下文下：54 并发 vs 6 并发。128K 上下文：3 vs 0。**
@@ -343,13 +343,13 @@ python3 kvcalc.py latency --model llama3-70b --gpu h100 --tp 4 --prompt 4000 --b
 --- TTFT (首 token 延迟, 算力受限) ---
   Prefill FLOPs   : 5.648e+14  (= 2 x 70.6B params x 4000 tokens)
   物理下限        : 142.8 ms   (TP=4, 峰值 989 TFLOPS/卡)
-  按 55% 效率     : 259.6 ms
+  按 55% 效率   : 259.6 ms
 
 --- TPOT (每 token 间隔, 带宽受限) ---
   权重读取        : 32.88 GiB
-  活跃 KV 读取    : 10.08 GiB
+  活跃 KV 读取    : 10.08 GiB  (batch=32, 平均上下文 4128)
   单步总读取      : 42.95 GiB
-  物理下限        : 13.77 ms/token
+  物理下限        : 13.77 ms/token  -> 73 tok/s/流
   集群吞吐        : 1278 tok/s
   KV 占单步读取   : 23.5%
 ```
@@ -463,7 +463,7 @@ python3 kvcalc.py pd --model llama3-70b --gpu h100 --tp 4 --prompt 8000 --link 4
   搬运耗时        : 52.4 ms
   Prefill 本身    : 519.2 ms
   搬运/计算 比    : 10.1%
-  >> 搬运开销可接受。
+  >> 搬运开销可接受。PD 分离的收益来自:
 
   口径说明: 上面按【单条链路】算搬运时间, 是保守口径。
   若 TP=4 的每张卡各走一张网卡并行搬运, 搬运时间除以 4:
@@ -517,11 +517,13 @@ python3 fp8sim.py overflow
 --------------------------------------------------------------
 2^-10 = 9.8e-04       9.766e-04      9.766e-04      9.766e-04
 2^-15 = 3.1e-05       3.052e-05      3.052e-05      3.052e-05
-2^-20 = 9.5e-07       9.537e-07      9.537e-07      9.537e-07
-2^-25 = 3.0e-08       下溢->0  !!    2.980e-08      2.980e-08
+2^-20 = 9.5e-07       9.537e-07      9.537e-07      下溢->0  !!
+2^-25 = 3.0e-08       下溢->0  !!      2.980e-08      下溢->0  !!
 ```
 
 **FP16 的最小次正规数是 2⁻²⁴。深层网络里 2⁻²⁵ 量级的梯度非常常见，它们在 FP16 下直接变成 0。**
+
+顺带看一眼 E5M2：它和 FP16 同样是 5 位指数，但尾数只有 2 位，次正规区间窄得多——最小次正规数是 2⁻¹⁶，2⁻²⁰ 就已经下溢。**指数位决定你能表示多小，尾数位决定次正规区能往下延伸多远，两者都要看。**
 
 当年的解法是 **loss scaling**：把 loss 乘上 2^k 再反传（把梯度整体抬进 FP16 的表示范围），更新前再除回去。还要动态调整 k——太小梯度还是下溢，太大又会上溢。工程上极其脆弱。
 

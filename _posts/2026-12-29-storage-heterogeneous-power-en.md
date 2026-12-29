@@ -14,8 +14,6 @@ title: "The Limits of Compute: Storage, Heterogeneous Hardware, and Power Econom
 >
 > Companion tool: [`tco.py`](https://github.com/arwin12/arwin12.github.io/blob/main/tools/tco.py)
 
-> **A note on tool output.** The scripts print their labels in Chinese. Every block below carries **the numbers exactly as printed**, with the labels translated.
-
 ---
 
 ## Prologue: The Ceiling Is Somewhere Else
@@ -295,11 +293,11 @@ python3 tco.py --gpus 1024
 
 ```
 [POWER]
-  GPUs alone          :      717 kW
-  full systems        :      968 kW   (+35% host side)
-  facility total      :     1210 kW   (x PUE 1.25)
-  annual energy       :     10.6 GWh
-  at 130 kW/rack      :        9 racks  (this density requires liquid cooling)
+  GPUs alone      :      717 kW
+  full systems    :      968 kW   (+35%)
+  facility total  :     1210 kW   (x PUE 1.25)
+  annual energy   :     10.6 GWh
+  at 130kW/rack   :        9 racks  (this density requires liquid cooling)
 ```
 
 **1.2 megawatts. 10.6 GWh a year.**
@@ -414,7 +412,7 @@ python3 tco.py --gpus 1024 --compare
 
 ```
 [PUE vs ELECTRICITY PRICE SENSITIVITY]
-  PUE\price          $0.05       $0.08       $0.10       $0.15       $0.20
+  PUE\price        $0.05       $0.08       $0.10       $0.15       $0.20
   ----------------------------------------------------------------------
   1.05             1.712       1.758       1.789       1.866       1.943
   1.15             1.720       1.770       1.804       1.888       1.973
@@ -556,3 +554,5 @@ Three weeks of kernel work lost to one correct attribution; twenty points of uti
 
 **Previous volume:** [*The Post-Training Era: RL Infrastructure, KV Economics, and Low-Precision Numerics*](/2026/12/29/rl-kv-precision-en.html)
 **Volume I:** [*You Don't Understand It Until You Can Compute It*](/2026/12/29/kernel-perf-reliability-en.html)
+>
+> Every tool takes `--lang en`; that is the mode used for all output quoted in this article. Without it they print Chinese. The numbers are the same either way.

@@ -11,6 +11,20 @@ cd arwin12.github.io/tools
 python3 roofline.py balance
 ```
 
+## 语言 / Language
+
+所有工具默认输出中文；加 `--lang en` 输出英文。数字、列宽和行为完全相同，只有文字不同。
+
+All tools print Chinese by default. Pass `--lang en` for English output — the
+numbers, column widths and behaviour are identical, only the wording changes.
+
+```bash
+python3 roofline.py balance --lang en
+python3 kvcalc.py capacity --tp 4 --lang en
+bash gpuhealth.sh --lang en
+bash nccl_fingerprint.sh check --lang en
+```
+
 ## 工具一览
 
 | 工具 | 回答什么问题 | 对应分册 |
