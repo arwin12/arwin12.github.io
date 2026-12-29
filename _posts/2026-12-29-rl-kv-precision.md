@@ -3,6 +3,7 @@ layout: post
 title: "后训练时代：RL 基础设施、KV 经济学与低精度数值"
 ---
 
+> English version: [*The Post-Training Era*](/2026/12/29/rl-kv-precision-en.html)
 > 本文是《AI Infra 专家之路》系列的**第二部**（第二梯队：RL 基础设施 / KV 经济学 / 低精度数值）。建议先读[总纲](/2026/12/29/ai-infra-expert-path.html)；完整阅读顺序见[系列导读](/2026/12/29/ai-infra-series-index.html)。
 > 《AI Infra 专家之路》进阶第二分册，对应**第二梯队**：当下产业算力投入增长最快、而成熟工程师最少的三个方向。
 >
@@ -78,14 +79,14 @@ RL step 规模: 1024 prompts x 8 samples x 4096 tokens = 33.55 M tokens / step
 
 【2】共置 (colocate)
   rollout           : 2 m 25 s
-  长尾等待          : 50.9 s   (最慢的样本拖住整批)
+  长尾等待          : 51.0 s   (最慢的样本拖住整批)
   training          : 1 m 12 s
   权重同步          : 0.3 s
   引擎切换          : 15.0 s
   单 step           : 4 m 44 s   -> 12.6 steps/h
 
 【3】分离 (disaggregate)
-  最优切分          : rollout 165 卡 / training 91 卡  (64% : 36%)
+  最优切分          : rollout 187 卡 / training 69 卡  (73% : 27%)
   重叠后            : 4 m 30 s
   单 step           : 4 m 32 s   -> 13.2 steps/h
 
@@ -127,7 +128,7 @@ RL step 规模: 1024 prompts x 8 samples x 4096 tokens = 33.55 M tokens / step
 ```
 【1】权重同步成本
   权重体积          : 130.4 GiB
-  机内 NVLink 同步  : 0.29 s   (450 GB/s)
+  机内 NVLink 同步  : 0.31 s   (450 GB/s)
   跨机 RDMA 同步    : 2.80 s   (50 GB/s 有效)
   朴素实现(落盘+重载): 140 s   <- 很多开源实现的真实水平
 ```

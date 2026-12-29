@@ -9,6 +9,18 @@ title: "《AI Infra 专家之路》系列导读：四篇怎么读，九个工具
 
 ---
 
+## English versions
+
+三个进阶分册都有英文版（总纲暂无）：
+
+- [*You Don't Understand It Until You Can Compute It: Kernels, Performance Modeling, and Reliability at 10,000 GPUs*](/2026/12/29/kernel-perf-reliability-en.html)
+- [*The Post-Training Era: RL Infrastructure, KV Economics, and Low-Precision Numerics*](/2026/12/29/rl-kv-precision-en.html)
+- [*The Limits of Compute: Storage, Heterogeneous Hardware, and Power Economics*](/2026/12/29/storage-heterogeneous-power-en.html)
+
+英文版按技术写作习惯重写，不是逐句直译；数字、代码和结论与中文版完全一致。
+
+---
+
 ## 读哪一篇
 
 <div style="overflow-x:auto">

@@ -3,6 +3,7 @@ layout: post
 title: "算力的边界：存储、异构与电力经济学"
 ---
 
+> English version: [*The Limits of Compute*](/2026/12/29/storage-heterogeneous-power-en.html)
 > 本文是《AI Infra 专家之路》系列的**第三部**（第三梯队：存储与数据通路 / 异构硬件 / 电力与 TCO）。本部可独立阅读；完整阅读顺序见[系列导读](/2026/12/29/ai-infra-series-index.html)。
 > 《AI Infra 专家之路》进阶第三分册，对应**第三梯队**：拉开上限的三件事。
 >
