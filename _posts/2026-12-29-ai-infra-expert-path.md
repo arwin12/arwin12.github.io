@@ -61,7 +61,7 @@ AI Infra 不是被论文推着走的，是被三个约束推着走的：单芯�
 
 这是全书最重要的一张图。所有架构演进都可以用它解释。
 
-![每一代 GPU 都要上百的算术强度才喂得饱](/assets/2026-12-29/machine-balance-point.png)
+![每一代 GPU 都要上百的算术强度才喂得饱](/assets/2026-12-29/machine-balance-point.svg)
 
 *这条百倍的缺口，就是批处理、KV Cache 复用、量化、算子融合存在的全部理由。*
 

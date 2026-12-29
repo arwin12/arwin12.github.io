@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 740" width="1320" height="740" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Segoe UI', Helvetica, Arial, sans-serif">
+  <rect width="1320" height="740" fill="#ffffff"/>
+
+  <text x="40" y="48" font-size="27" font-weight="700" fill="#1a1a1a">每一代 GPU 都要上百的算术强度才喂得饱</text>
+  <text x="40" y="90" font-size="19" fill="#6b6b6b">机器平衡点 = 稠密 FP16/BF16 Tensor Core 算力 ÷ HBM 带宽，单位 FLOP/Byte，对数刻度</text>
+
+  <!-- gridlines -->
+  <line x1="150" y1="267" x2="1050" y2="267" stroke="#e6e6e3" stroke-width="1.5"/>
+  <line x1="150" y1="414" x2="1050" y2="414" stroke="#e6e6e3" stroke-width="1.5"/>
+  <line x1="150" y1="561" x2="1050" y2="561" stroke="#e6e6e3" stroke-width="1.5"/>
+
+  <!-- y axis -->
+  <line x1="150" y1="160" x2="150" y2="561" stroke="#c9c9c4" stroke-width="2"/>
+  <text x="136" y="274" font-size="19" fill="#6b6b6b" text-anchor="end">100</text>
+  <text x="136" y="421" font-size="19" fill="#6b6b6b" text-anchor="end">10</text>
+  <text x="136" y="568" font-size="19" fill="#6b6b6b" text-anchor="end">1</text>
+
+  <!-- balance point series -->
+  <polyline points="152,246 332,240 513,198 693,221 874,201 1054,220"
+            fill="none" stroke="#b5b5ab" stroke-width="3.5" stroke-linejoin="round"/>
+  <g fill="#b5b5ab">
+    <circle cx="152" cy="246" r="9"/>
+    <circle cx="332" cy="240" r="9"/>
+    <circle cx="513" cy="198" r="9"/>
+    <circle cx="693" cy="221" r="9"/>
+    <circle cx="874" cy="201" r="9"/>
+    <circle cx="1054" cy="220" r="9"/>
+  </g>
+  <g font-size="22" fill="#1a1a1a" text-anchor="middle">
+    <text x="152" y="218">139</text>
+    <text x="332" y="212">153</text>
+    <text x="513" y="170">295</text>
+    <text x="693" y="193">206</text>
+    <text x="874" y="173">281</text>
+    <text x="1054" y="192">208</text>
+  </g>
+
+  <!-- gap annotation -->
+  <text x="1078" y="232" font-size="19" fill="#6b6b6b">相差</text>
+  <text x="1078" y="260" font-size="20" font-weight="700" fill="#1a1a1a">百倍以上</text>
+
+  <!-- decode line -->
+  <line x1="150" y1="561" x2="1050" y2="561" stroke="#1668dc" stroke-width="4" stroke-dasharray="14 10"/>
+  <text x="1066" y="568" font-size="21" font-weight="600" fill="#1668dc">Decode = 1</text>
+
+  <!-- x axis labels -->
+  <g text-anchor="middle">
+    <g font-size="21" fill="#1a1a1a">
+      <text x="152" y="624">V100</text>
+      <text x="332" y="624">A100</text>
+      <text x="513" y="624">H100</text>
+      <text x="693" y="624">H200</text>
+      <text x="874" y="624">B200</text>
+      <text x="1054" y="624">Rubin</text>
+    </g>
+    <g font-size="19" fill="#8a8a85">
+      <text x="152" y="652">2017</text>
+      <text x="332" y="652">2020</text>
+      <text x="513" y="652">2022</text>
+      <text x="693" y="652">2023</text>
+      <text x="874" y="652">2024</text>
+      <text x="1054" y="652">2026</text>
+    </g>
+  </g>
+
+  <text x="40" y="706" font-size="19" fill="#6b6b6b">这条百倍的缺口，就是批处理、KV Cache 复用、量化、算子融合存在的全部理由。</text>
+</svg>

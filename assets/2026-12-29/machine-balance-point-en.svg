@@ -16,11 +16,11 @@
   <text x="136" y="568" font-size="19" fill="#6b6b6b" text-anchor="end">1</text>
 
   <!-- balance point series -->
-  <polyline points="152,246 332,239 513,198 693,221 874,201 1054,220"
+  <polyline points="152,246 332,240 513,198 693,221 874,201 1054,220"
             fill="none" stroke="#b5b5ab" stroke-width="3.5" stroke-linejoin="round"/>
   <g fill="#b5b5ab">
     <circle cx="152" cy="246" r="9"/>
-    <circle cx="332" cy="239" r="9"/>
+    <circle cx="332" cy="240" r="9"/>
     <circle cx="513" cy="198" r="9"/>
     <circle cx="693" cy="221" r="9"/>
     <circle cx="874" cy="201" r="9"/>
@@ -28,7 +28,7 @@
   </g>
   <g font-size="22" fill="#1a1a1a" text-anchor="middle">
     <text x="152" y="218">139</text>
-    <text x="332" y="211">156</text>
+    <text x="332" y="212">153</text>
     <text x="513" y="170">295</text>
     <text x="693" y="193">206</text>
     <text x="874" y="173">281</text>
