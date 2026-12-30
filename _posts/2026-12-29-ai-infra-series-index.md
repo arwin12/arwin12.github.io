@@ -37,6 +37,7 @@ title: "《AI Infra 专家之路》系列导读：四篇怎么读，九个工具
 <tr><td>GPU 利用率低，但优化 kernel 没用</td><td><a href="/2026/12/29/storage-heterogeneous-power.html">第三部</a></td></tr>
 <tr><td>想要一张知识清单，对照着查漏补缺</td><td><a href="/2026/12/30/ai-infra-knowledge-system.html">知识体系</a></td></tr>
 <tr><td>知道要学什么，但不知道按什么顺序学、怎么练</td><td><a href="/2026/12/30/ai-infra-growth-roadmap.html">成长路线</a></td></tr>
+<tr><td>没做过推理，想学会部署、压测和调优 vLLM / SGLang</td><td><a href="/2026/12/29/llm-inference-handbook.html">推理专家手册</a></td></tr>
 <tr><td>要设计多租户 GPU 平台：调度、配额、网关、计费</td><td><a href="/2026/12/30/ai-platform-architect-handbook.html">平台架构师手册</a></td></tr>
 </tbody>
 </table>
@@ -103,10 +104,11 @@ title: "《AI Infra 专家之路》系列导读：四篇怎么读，九个工具
 
 ## 延伸阅读
 
-下面三篇不属于四篇正文，也没有配套脚本，可以各自独立阅读。
+下面四篇不属于系列正文，也不在下面的工具集范围内，可以各自独立阅读。
 
 - **[AI Infra 专家知识体系](/2026/12/30/ai-infra-knowledge-system.html)**：知识地图。12 个模块的核心知识点和实战问题，加上工具清单和学习优先级，适合用来查漏补缺。
 - **[AI Infra 专家成长路线与实践方法](/2026/12/30/ai-infra-growth-roadmap.html)**：行动计划。怎么选深度方向、12 个月路线、前 30 天做什么，以及怎么衡量自己到了哪一级。
+- **[LLM 推理专家成长手册](/2026/12/29/llm-inference-handbook.html)**：推理方向的完整手册，共 22 章。从一次请求的旅程讲起，到 vLLM 和 SGLang 部署、量化、投机解码、压测与排障，文末附三个不需要 GPU 的小实验（第 11 章 Kernel 优化待补）。
 - **[AI 平台架构师成长手册](/2026/12/30/ai-platform-architect-handbook.html)**：平台方向的完整手册，共 30 章。从 GPU 接入、调度与资源池，讲到多租户、模型网关、计量计费和运营，最后用一个 416 卡的设计案例串起来。
 
 ---
