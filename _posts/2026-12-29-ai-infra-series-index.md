@@ -35,6 +35,9 @@ title: "《AI Infra 专家之路》系列导读：四篇怎么读，九个工具
 <tr><td>要不要上 FP8，量化掉点说不清原因</td><td><a href="/2026/12/29/rl-kv-precision.html">第二部</a></td></tr>
 <tr><td>要给集群做预算，或者老板问为什么不买国产卡</td><td><a href="/2026/12/29/storage-heterogeneous-power.html">第三部</a></td></tr>
 <tr><td>GPU 利用率低，但优化 kernel 没用</td><td><a href="/2026/12/29/storage-heterogeneous-power.html">第三部</a></td></tr>
+<tr><td>想要一张知识清单，对照着查漏补缺</td><td><a href="/2026/12/30/ai-infra-knowledge-system.html">知识体系</a></td></tr>
+<tr><td>知道要学什么，但不知道按什么顺序学、怎么练</td><td><a href="/2026/12/30/ai-infra-growth-roadmap.html">成长路线</a></td></tr>
+<tr><td>要设计多租户 GPU 平台：调度、配额、网关、计费</td><td><a href="/2026/12/30/ai-platform-architect-handbook.html">平台架构师手册</a></td></tr>
 </tbody>
 </table>
 </div>
@@ -95,6 +98,16 @@ title: "《AI Infra 专家之路》系列导读：四篇怎么读，九个工具
 - 液冷的正确论证方式（不是"省电费"）
 
 **前置**：无。这部可以独立读，适合需要做决策而非写代码的人。
+
+---
+
+## 延伸阅读
+
+下面三篇不属于四篇正文，也没有配套脚本，可以各自独立阅读。
+
+- **[AI Infra 专家知识体系](/2026/12/30/ai-infra-knowledge-system.html)**：知识地图。12 个模块的核心知识点和实战问题，加上工具清单和学习优先级，适合用来查漏补缺。
+- **[AI Infra 专家成长路线与实践方法](/2026/12/30/ai-infra-growth-roadmap.html)**：行动计划。怎么选深度方向、12 个月路线、前 30 天做什么，以及怎么衡量自己到了哪一级。
+- **[AI 平台架构师成长手册](/2026/12/30/ai-platform-architect-handbook.html)**：平台方向的完整手册，共 30 章。从 GPU 接入、调度与资源池，讲到多租户、模型网关、计量计费和运营，最后用一个 416 卡的设计案例串起来。
 
 ---
 
